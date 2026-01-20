@@ -189,7 +189,9 @@ class LunaOVA:
         Returns:
             DUT length in metres
         """
-        response = self.query("CONF:DUTM 1")
+        self._send("CONF:DUTL")
+        time.sleep(5)
+        response = self.query("CONF:DUTL?")  # Trigger update
         return float(response)
 
     def set_center_wavelength(self, wavelength_nm: float) -> float:
