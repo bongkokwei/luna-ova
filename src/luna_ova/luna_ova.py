@@ -189,9 +189,17 @@ class LunaOVA:
         Returns:
             DUT length in metres
         """
-        self._send("CONF:DUTL")
-        time.sleep(5)
-        response = self.query("CONF:DUTL?")  # Trigger update
+        # Wait for operation complete
+        timeout = 30  # seconds
+        start_time = time.time()
+        while True:
+            if self.query("*OPC?") == "1":
+                break
+            if time.time() - start_time > timeout:
+                raise TimeoutError("DUT length measurement timeout")
+            time.sleep(0.1)  # Poll every 100ms
+
+        response = self.query("CONF:DUTL?")
         return float(response)
 
     def set_center_wavelength(self, wavelength_nm: float) -> float:
