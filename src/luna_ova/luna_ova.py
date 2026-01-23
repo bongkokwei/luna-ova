@@ -184,13 +184,33 @@ class LunaOVA:
 
     def get_dut_length(self) -> float:
         """
-        Query the Device Under Test (DUT) length.
+        Get the Device Under Test (DUT) length.
 
         Returns:
             DUT length in metres
         """
         # Wait for operation complete
         timeout = 30  # seconds
+        start_time = time.time()
+        while True:
+            if self.query("*OPC?") == "1":
+                break
+            if time.time() - start_time > timeout:
+                raise TimeoutError("DUT length measurement timeout")
+            time.sleep(0.1)  # Poll every 100ms
+
+        response = self.query("CONF:DUTL?")
+        return float(response)
+
+    def set_dut_length(self, timeout: float = 30.0) -> float:
+        """
+        Set the Device Under Test (DUT) length by time of flight measurement.
+
+        Returns:
+            DUT length in metres
+        """
+        # Wait for operation complete
+        self._send("CONF:DUTL")
         start_time = time.time()
         while True:
             if self.query("*OPC?") == "1":
