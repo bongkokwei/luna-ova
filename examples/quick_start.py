@@ -1,6 +1,9 @@
+import logging
 from luna_ova import LunaOVA
 import numpy as np
 import matplotlib.pyplot as plt
+
+logger = logging.getLogger(__name__)
 
 
 def measure_device(centre_wl=1550, wl_range=40, averages=10):
@@ -17,19 +20,19 @@ def measure_device(centre_wl=1550, wl_range=40, averages=10):
 
     try:
         # Connect
-        print("Connecting to Luna OVA...")
+        logger.info("Connecting to Luna OVA...")
         device_id = ova.connect()
-        print(f"Connected: {device_id}")
+        logger.info(f"Connected: {device_id}")
 
         # Get DUT length
         dut_length = ova.get_dut_length()
-        print(f"DUT Length: {dut_length:.2f} m")
+        logger.info(f"DUT Length: {dut_length:.2f} m")
 
         # Configure measurement
-        print(f"\nConfiguring measurement:")
-        print(f"  Centre wavelength: {centre_wl} nm")
-        print(f"  Wavelength range: {wl_range} nm")
-        print(f"  Averages: {averages}")
+        logger.info("Configuring measurement:")
+        logger.info(f"  Centre wavelength: {centre_wl} nm")
+        logger.info(f"  Wavelength range: {wl_range} nm")
+        logger.info(f"  Averages: {averages}")
 
         actual_cwl = ova.set_center_wavelength(centre_wl)
         actual_range = ova.set_wavelength_range(wl_range)
@@ -37,16 +40,16 @@ def measure_device(centre_wl=1550, wl_range=40, averages=10):
 
         resolution = ova.get_sample_resolution()
         num_points = ova.get_number_of_points()
-        print(f"  Sample resolution: {resolution:.4f} nm")
-        print(f"  Number of points: {num_points}")
+        logger.info(f"  Sample resolution: {resolution:.4f} nm")
+        logger.info(f"  Number of points: {num_points}")
 
         # Perform scan
-        print("\nScanning...")
+        logger.info("Scanning...")
         ova.scan(num_averages=averages)
-        print("Scan complete!")
+        logger.info("Scan complete!")
 
         # Retrieve data
-        print("\nRetrieving data...")
+        logger.info("Retrieving data...")
         wavelength = ova.get_wavelength_axis()
         il = ova.get_insertion_loss()
         gd = ova.get_group_delay()
@@ -76,14 +79,14 @@ def measure_device(centre_wl=1550, wl_range=40, averages=10):
         plt.tight_layout()
         plt.savefig("ova_measurement.png", dpi=300)
         plt.show()
-        print("\nPlot saved as 'ova_measurement.png'")
+        logger.info("Plot saved as 'ova_measurement.png'")
 
         return wavelength, il, gd, lpd
 
     finally:
         # Always disconnect
         ova.disconnect()
-        print("\nDisconnected from Luna OVA")
+        logger.info("Disconnected from Luna OVA")
 
 
 if __name__ == "__main__":
