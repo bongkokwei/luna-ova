@@ -7,10 +7,13 @@ via TCP/IP connection. It replicates the functionality from the MATLAB implement
 Author: Converted from MATLAB code
 """
 
+import logging
 import socket
 import time
 import numpy as np
 from typing import Tuple, Optional, Dict
+
+logger = logging.getLogger(__name__)
 
 
 class LunaOVA:
@@ -82,7 +85,7 @@ class LunaOVA:
 
             # Verify connection with identification query
             idn = self.query("*IDN?")
-            print(f"Connected to: {idn}")
+            logger.info(f"Connected to: {idn}")
             return idn
 
         except Exception as e:
@@ -506,36 +509,36 @@ class LunaOVA:
         """
         # Get DUT length
         dut_length = self.get_dut_length()
-        print(f"DUT length: {dut_length} m")
+        logger.info(f"DUT length: {dut_length} m")
 
         # Get sample resolution (read-only instrument parameter)
         sample_res = self.get_sample_resolution()
-        print(f"Sample resolution: {sample_res:.6f} nm")
+        logger.info(f"Sample resolution: {sample_res:.6f} nm")
 
         # Configure centre wavelength
         wl_set = self.set_center_wavelength(center_wavelength_nm)
-        print(f"Centre wavelength set to: {wl_set} nm")
+        logger.info(f"Centre wavelength set to: {wl_set} nm")
 
         # Configure wavelength range
         range_set = self.set_wavelength_range(wavelength_range_nm)
-        print(f"Wavelength range set to: {range_set} nm")
+        logger.info(f"Wavelength range set to: {range_set} nm")
 
         # Configure averaging
         avg_status = self.set_averaging(num_averages)
-        print(f"Averaging configured: {avg_status}")
+        logger.info(f"Averaging configured: {avg_status}")
 
         # Perform scan
-        print("Scanning...")
+        logger.info("Scanning...")
         self.scan(num_averages)
 
         # Fetch axes
-        print("Fetching axes...")
+        logger.info("Fetching axes...")
         wl_axis = self.get_wavelength_axis()
         f_axis = self.get_frequency_axis()
         t_axis = self.get_time_axis()
 
         # Fetch measurement data
-        print("Fetching measurement data...")
+        logger.info("Fetching measurement data...")
         IL = self.get_insertion_loss()
         GD = self.get_group_delay()
         TD = self.get_time_domain_amplitude()
@@ -547,9 +550,9 @@ class LunaOVA:
         f_res = self.calculate_resolution(f_axis)
         t_res = self.calculate_resolution(t_axis)
 
-        print(f"Wavelength resolution: {wl_res:.6f} nm")
-        print(f"Frequency resolution: {f_res:.6f} THz")
-        print(f"Time resolution: {t_res:.6f} ns")
+        logger.info(f"Wavelength resolution: {wl_res:.6f} nm")
+        logger.info(f"Frequency resolution: {f_res:.6f} THz")
+        logger.info(f"Time resolution: {t_res:.6f} ns")
 
         return {
             "wl_axis": wl_axis,
@@ -627,7 +630,7 @@ if __name__ == "__main__":
             center_wavelength_nm=1550, wavelength_range_nm=4, num_averages=1
         )
 
-        print(f"Insertion loss shape: {data['IL'].shape}")
-        print(
+        logger.info(f"Insertion loss shape: {data['IL'].shape}")
+        logger.info(
             f"Wavelength range: {data['wl_axis'][0]:.2f} - {data['wl_axis'][-1]:.2f} nm"
         )
